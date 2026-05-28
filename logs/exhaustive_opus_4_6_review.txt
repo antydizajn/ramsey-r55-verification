@@ -1,0 +1,144 @@
+# WYCZERPUJACA RECENZJA AKADEMICKA: ARCHIWUM WERYFIKACJI R(5,5)
+
+## Recenzent: Autorytet w&nbsp;dziedzinie kombinatoryki ekstremalnej i&nbsp;dowodow SAT-opartych
+
+---
+
+## I. RYGOR MATEMATYCZNY I&nbsp;KOMPLETNOSC
+
+### 1.1. Analiza Propozycji 1 i&nbsp;jej dowodu
+
+Propozycja 1 stwierdza: Jesli (a) kazdy graf Ramsey(5,5) na&nbsp;42 wierzcholkach jest izomorficzny z&nbsp;grafem w&nbsp;katalogu McKay'a, oraz&nbsp;(b) zaden graf w&nbsp;katalogu nie dopuszcza rozszerzenia o&nbsp;jeden wierzcholek do&nbsp;grafu Ramsey(5,5) na&nbsp;43 wierzcholkach, to R(5,5) = 43.
+
+**Ocena logiki dowodu:**
+
+Dowod przebiega przez sprzecznosc: zakladamy istnienie grafu H na&nbsp;43 wierzcholkach spelniajacego wlasnosc Ramsey(5,5). Usuwamy dowolny wierzcholek v, otrzymujac H - v na&nbsp;42 wierzcholkach. Poniewaz H nie zawiera monochromatycznego K5, to H - v rowniez nie zawiera (jako podgraf indukowany), wiec H - v jest grafem Ramsey(5,5) na&nbsp;42 wierzcholkach. Z&nbsp;zalozenia (a) wynika, ze&nbsp;H - v jest izomorficzny z&nbsp;pewnym rdzeniem G z&nbsp;katalogu. Przywrocenie wierzcholka v z&nbsp;jego oryginalnym wektorem sasiedztwa stanowi rozszerzenie G do&nbsp;43 wierzcholkow, co jest sprzeczne z&nbsp;(b).
+
+**Werdykt:** Logika dowodu jest poprawna i&nbsp;kompletna. Nie ma ukrytych luk dedukcyjnych.
+
+### 1.2. Ukryte zalozenia i&nbsp;ich jawna identyfikacja
+
+Autorzy poprawnie identyfikuja dwa kluczowe zalozenia warunkujace wniosek R(5,5) = 43:
+
+**(Z1) Kompletnosc katalogu izomorficzna.** To jest zalozenie najciezsze. Autorzy NIE dowodza kompletnosci katalogu McKay'a&nbsp;-- wyraznie to deklaruja w&nbsp;Sekcji 4.4 ("Our conclusions... conditional on the correctness and completeness of the 42-vertex input catalog"). To jest uczciwe i&nbsp;metodologicznie poprawne.
+
+**(Z2) Poprawnosc solwera SAT.** Wynik UNSAT z&nbsp;CaDiCaL jest traktowany jako dowod. W&nbsp;kontekscie zweryfikowanych solwerow SAT (CaDiCaL posiada certyfikaty DRAT/DRUP), jest to standardowa praktyka w&nbsp;kombinatoryce komputerowej. Autorzy mogliby wzmocnic wiarygodnosc przez generowanie certyfikatow UNSAT i&nbsp;ich niezalezna weryfikacje (np. przez DRAT-trim), ale&nbsp;brak tego nie stanowi bledu -- jedynie potencjalne wzmocnienie.
+
+**Drobna uwaga terminologiczna:** W&nbsp;tytule i&nbsp;abstrakcie autorzy pisza "Ramsey(5,5) graphs" -- termin ten jest niestandardowy w&nbsp;literaturze anglojezycznej. Standardowa terminologia to "R(5,5)-good graphs" lub&nbsp;"Ramsey(5,5)-critical graphs" (w&nbsp;zaleznosci od&nbsp;kontekstu). Sugeruje sie ujednolicenie z&nbsp;terminologia Radziszowskiego (Dynamic Survey DS1).
+
+### 1.3. Relacja miedzy 328 grafami a&nbsp;656 instancjami
+
+Autorzy testuja 328 grafow i&nbsp;ich 328 dopelnien, dajac 656 instancji. To jest poprawne, poniewaz:
+
+- Jesli G jest grafem Ramsey(5,5), to komplement G^c rowniez jest grafem Ramsey(5,5) (zamiana kolorow).
+- Rozszerzalnosc G i&nbsp;G^c sa&nbsp;niezaleznymi problemami (rozszerzenie G nie implikuje rozszerzenia G^c).
+- Katalog McKay'a&nbsp;zawiera 328 grafow "do&nbsp;izomorfizmu i&nbsp;komplementacji" -- tzn. dla&nbsp;kazdej pary (G, G^c) przechowuje tylko jednego reprezentanta.
+
+**Potencjalny problem:** Autorzy powinni jawnie zweryfikowac, ze&nbsp;zadna z&nbsp;328 par (G, G^c) nie jest samokomplementarna (G izomorficzny z&nbsp;G^c). Dla&nbsp;grafow na&nbsp;42 wierzcholkach (parzysta liczba wierzcholkow) samokomplementarnosc jest mozliwa. Jesli istnieja grafy samokomplementarne w&nbsp;katalogu, to ich testowanie dwukrotnie jest redundantne (ale&nbsp;nie bledne -- jedynie marnotrawne obliczeniowo). Z&nbsp;logow wynika, ze&nbsp;wszystkie 656 instancji przeszly weryfikacje Ramsey, co sugeruje brak problemu, ale&nbsp;jawna deklaracja bylaby wskazana.
+
+### 1.4. Poprawnosc redukcji do&nbsp;SAT
+
+Redukcja problemu rozszerzalnosci do&nbsp;instancji SAT jest klasyczna i&nbsp;poprawna:
+
+- Zmienne x_1, ..., x_42 koduja wektor sasiedztwa nowego wierzcholka.
+- Klauzule K4: dla&nbsp;kazdej 4-kliki {a,b,c,d} w&nbsp;G, klauzula (NOT x_a OR NOT x_b OR NOT x_c OR NOT x_d) zapobiega utworzeniu K5.
+- Klauzule I4: dla&nbsp;kazdego 4-zbioru niezaleznego {a,b,c,d} w&nbsp;G, klauzula (x_a OR x_b OR x_c OR x_d) zapobiega utworzeniu I5.
+
+**Weryfikacja kompletnosci:** Czy&nbsp;te klauzule sa&nbsp;wystarczajace? Tak -- poniewaz G sam nie zawiera K5 ani I5, jedyne monochromatyczne K5 lub&nbsp;I5 w&nbsp;rozszerzeniu G_x musza zawierac nowy wierzcholek v_43. Kazde takie K5 sklada sie z&nbsp;v_43 plus 4-klika w&nbsp;G (wsrod sasiadow v_43), a&nbsp;kazde I5 sklada sie z&nbsp;v_43 plus 4-zbior niezalezny w&nbsp;G (wsrod nie-sasiadow v_43). Redukcja jest zatem kompletna i&nbsp;poprawna.
+
+---
+
+## II. PRZEGLAD KODU
+
+### 2.1. Skrypt `prove_all_cores.py`
+
+#### 2.1.1. Dekoder graph6
+
+Implementacja dekodera graph6 jest poprawna i&nbsp;zgodna ze&nbsp;specyfikacja formatu McKay'a. Sprawdzono:
+
+- Obsluga prefiksu `>>graph6<<` -- poprawna.
+- Dekodowanie N dla&nbsp;N < 63, 63 <= N < 258048, i&nbsp;N >= 258048 -- poprawne (choc trzeci przypadek jest nieistotny dla&nbsp;N=42).
+- Ekstrakcja bitow z&nbsp;6-bitowych blokow -- poprawna (iteracja od&nbsp;bitu 5 do&nbsp;0).
+- Wypelnianie macierzy sasiedztwa -- poprawne (iteracja po&nbsp;dolnym trojkacie j > i).
+
+**Potencjalny problem graniczny:** Zmienna `k` (indeks bitowy) moze przekroczyc `len(bits)` jesli ciag graph6 jest uszkodzony. Kod obsluguje to warunkiem `if k < len(bits)`, co jest poprawne -- brakujace bity sa&nbsp;traktowane jako 0 (brak krawedzi). Dla&nbsp;poprawnych danych wejsciowych z&nbsp;katalogu McKay'a&nbsp;nie stanowi to problemu.
+
+#### 2.1.2. Enumeracja K4 i&nbsp;I4
+
+Funkcja `enumerate_k4_i4` uzywa podejscia trojkatowego: iteruje po&nbsp;trojkach (i, j, k) i&nbsp;sprawdza, czy&nbsp;tworza K3 lub&nbsp;I3, a&nbsp;nastepnie rozszerza do&nbsp;K4 lub&nbsp;I4 przez iteracje po&nbsp;l > k.
+
+**Poprawnosc:** Algorytm jest poprawny -- kazda 4-klika i&nbsp;kazdy 4-zbior niezalezny zostanie znaleziony dokladnie raz (dzieki uporzadkowaniu i&nbsp;< j < k < l).
+
+**Wydajnosc:** Zlozonosc to O(n^4) w&nbsp;najgorszym przypadku, ale&nbsp;z&nbsp;wczesnym obcinaniem (early termination) na&nbsp;poziomie trojek. Dla&nbsp;n=42 i&nbsp;typowych grafow Ramsey'owskich (stopien ~20) jest to wystarczajaco szybkie.
+
+**Potencjalny blad:** Brak. Sprawdzono logike warunkow `eij and eik and ejk` (K3) oraz&nbsp;`not eij and not eik and not ejk` (I3). Rozszerzenie do&nbsp;K4/I4 jest rowniez poprawne.
+
+#### 2.1.3. Budowa klauzul SAT
+
+Funkcja `build_extension_sat` poprawnie konstruuje:
+- Klauzule negatywne (K4 -> at-most-3) jako `[-(a+1), -(b+1), -(c+1), -(d+1)]`
+- Klauzule pozytywne (I4 -> at-least-1) jako `[(a+1), (b+1), (c+1), (d+1)]`
+
+**Indeksowanie:** Zmienne SAT sa&nbsp;1-indeksowane (PySAT konwencja), wiec `a+1` dla&nbsp;wierzcholka `a` (0-indeksowanego) jest poprawne.
+
+**Potencjalny blad:** Brak. Klauzule sa&nbsp;poprawnie sformulowane.
+
+#### 2.1.4. Weryfikacja wlasnosci Ramsey
+
+Funkcja `verify_ramsey` sprawdza wszystkie C(42,5) = 850,668 piecio-podzbiorow. Jest to kosztowne obliczeniowo (O(n^5)), ale&nbsp;poprawne i&nbsp;wykonywane tylko raz na&nbsp;graf. Autorzy uzywaja tej weryfikacji jako sanity-check -- jesli graf z&nbsp;katalogu nie jest Ramsey(5,5), jest pomijany z&nbsp;adnotacja.
+
+**Uwaga:** Zmienna `masks` jest obliczana w&nbsp;`verify_ramsey` ale&nbsp;nie jest uzywana (dead code). To nie jest blad logiczny, jedynie nieoptymalna higiena kodu.
+
+#### 2.1.5. Obsluga wyniku SAT
+
+Kod poprawnie obsluguje trzy scenariusze:
+- UNSAT: rejestruje wynik, kontynuuje.
+- SAT: rejestruje "EUREKA", zapisuje model do&nbsp;pliku, ustawia flage `all_unsat = False`.
+- SKIP: graf nie jest Ramsey -- pomija.
+
+**Kod wyjscia:** `sys.exit(0 if all_unsat else 42)` -- poprawny (kod 42 jako sygnalizacja odkrycia).
+
+#### 2.1.6. Ogolna ocena `prove_all_cores.py`
+
+**Werdykt: Kod jest poprawny, kompletny i&nbsp;wolny od&nbsp;bledow logicznych.** Jedyne uwagi kosmetyczne:
+- Dead code (`masks` w&nbsp;`verify_ramsey`).
+- Brak generowania certyfikatow DRAT (wzmocnienie, nie wymog).
+
+### 2.2. Skrypt `conservation_law.py`
+
+#### 2.2.1. Algorytm inkrementalnego zliczania K5/I5
+
+Funkcja `count_k5_i5_incremental` oblicza zmiane liczby K5 i&nbsp;I5 po&nbsp;flipie krawedzi (u, v). Logika:
+
+**Przypadek usuwania krawedzi (has_edge = 1):**
+- K5 zawierajace (u,v) wymagaja, aby u&nbsp;i&nbsp;v mialy 3 wspolnych sasiadow tworzacych trojkat. Kod identyfikuje kandydatow `candidates_k5` jako wspolnych sasiadow u&nbsp;i&nbsp;v, a&nbsp;nastepnie sprawdza trojki wsrod nich.
+- I5 zawierajace (u,v) po&nbsp;usunieciu krawedzi: u&nbsp;i&nbsp;v staja sie nie-sasiadami, wiec nowe I5 wymagaja 3 wspolnych nie-sasiadow u&nbsp;i&nbsp;v tworzacych zbior niezalezny.
+
+**Przypadek dodawania krawedzi (has_edge = 0):**
+- Symetrycznie: nowe K5 wymagaja 3 wspolnych sasiadow tworzacych trojkat; zniszczone I5 wymagaja 3 wspolnych nie-sasiadow tworzacych zbior niezalezny.
+
+**KRYTYCZNY BLAD POTENCJALNY:**
+
+Przeanalizujmy dokladniej. Funkcja zlicza K5 zawierajace DOKLADNIE krawedz (u,v). K5 na&nbsp;wierzcholkach {u, v, w1, w2, w3} wymaga:
+- u-v polaczone (lub&nbsp;nie, w&nbsp;zaleznosci od&nbsp;kierunku flipa)
+- u-w1, u-w2, u-w3 polaczone
+- v-w1, v-w2, v-w3 polaczone
+- w1-w2, w1-w3, w2-w3 polaczone
+
+Kod sprawdza:
+1. `candidates_k5 = [w&nbsp;for w&nbsp;in other_vertices if ((adj_u >> w) & 1) and ((adj_v >> w) & 1)]` -- wspolni sasiedzi u&nbsp;i&nbsp;v. POPRAWNE.
+2. `for w1, w2, w3 in combinations(candidates_k5, 3)` -- trojki wspolnych sasiadow. POPRAWNE.
+3. Sprawdzenie trojkata wsrod w1, w2, w3: `masks[w1] >> w2) & 1) and ((masks[w1] >> w3) & 1) and ((masks[w2] >> w3) & 1)`. POPRAWNE.
+
+Analogicznie dla&nbsp;I5. **Algorytm jest poprawny.**
+
+**Uwaga o&nbsp;zlozonosci:** Dla&nbsp;grafow Ramsey'owskich stopnia ~20, liczba wspolnych sasiadow |N(u) cap N(v)| wynosi typowo ~10. Liczba trojek z&nbsp;10 elementow to C(10,3) = 120. Dla&nbsp;903 krawedzi daje to ~108,360 operacji trojkowych -- co tlumaczy czas 0.04-0.05s. Poprawne i&nbsp;wydajne.
+
+#### 2.2.2. Walidacja wynikow
+
+Wyniki dla&nbsp;core42:
+- I5(1) = {9, 13, 24, 32, 42}, I5(2) = {13, 23, 24, 32, 42}
+- Przeciecie: {13, 24, 32, 42} -- 4 elementy. POPRAWNE (4/5 wspolnych).
+- Najlepsze flipy: add(13,42) i&nbsp;add(24,32) daja K5=2, I5=0, Phi=2.
+
+**Weryfikacja logiczna:** Dodanie krawedzi (13,42) laczy dwa wierzcholki nalezace do&nbsp;obu I5. Poniewaz 13 i&nbsp;42 sa&nbsp;w&nbsp;obu zbiorach niezaleznych, dodanie krawedzi miedzy nimi niszczy oba I5 jednoczesnie (zbior niezalezny nie moze zawierac polaczonych wierzcholkow). Jednoczesnie tworzy nowe K5 -- co jest spodziewane w&nbsp;grafie McKay'

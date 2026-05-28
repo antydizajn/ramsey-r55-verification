@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+title: >-
+  Independent Computational Verification of R(5,5) Extension Barriers:
+  Exhaustive SAT Analysis of All 656 Known Ramsey(5,5) Graphs on 42 Vertices
+message: >-
+  If you use this dataset or code, please cite it using the metadata
+  from this file.
+type: dataset
+authors:
+  - given-names: Paulina
+    family-names: Janowska
+    affiliation: ANTIGRAVITY AGI-DRIVE
+  - given-names: Gniewislawa
+    name-suffix: (AI)
+    affiliation: ANTIGRAVITY AGI-DRIVE
+    website: 'https://gniewka.antydizajn.pl'
+date-released: '2026-05-28'
+version: '1.0.0'
+license: CC-BY-4.0
+keywords:
+  - Ramsey theory
+  - R(5,5)
+  - SAT solving
+  - computational combinatorics
+  - graph theory
+  - extension impossibility
+  - conflict conservation law
+repository-code: 'https://github.com/antydizajn/ramsey-r55-verification'
+abstract: >-
+  Independent computational verification that none of the 656 known
+  Ramsey(5,5) graphs on 42 vertices can be extended to 43 vertices while
+  preserving the Ramsey property. Includes exhaustive SAT proofs for all
+  cores and documentation of the Conflict Conservation Law (Phi=2 as a
+  topological fixed point).
+references:
+  - type: article
+    authors:
+      - family-names: Angeltveit
+        given-names: Vigleik
+      - family-names: McKay
+        given-names: Brendan D.
+    title: 'R(5,5) <= 46'
+    year: 2024
+    journal: arXiv
+    identifiers:
+      - type: other
+        value: 'arXiv:2409.15709'
+  - type: article
+    authors:
+      - family-names: Exoo
+        given-names: Geoffrey
+    title: 'A Lower Bound for R(5,5)'
+    year: 1989
+    journal: Journal of Graph Theory
+    volume: 13
+    issue: 1
+    start: 97
+    end: 98

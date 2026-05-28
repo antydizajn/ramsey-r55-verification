@@ -1,0 +1,128 @@
+========================================================================
+CONFLICT CONSERVATION LAW IN RAMSEY(5,5) GRAPHS
+Empirical demonstration: Phi=2 is a topological fixed point
+========================================================================
+
+
+--- Analysis of core42 (N=43) ---
+Initial state: K5=0, I5=2, Phi=2 (computed in 0.89s)
+
+  I5(1) = [9, 13, 24, 32, 42]
+  I5(2) = [13, 23, 24, 32, 42]
+  Intersection: [13, 24, 32, 42] (4/5 shared)
+
+Exhaustive 1-flip analysis (903 edges) using fast incremental count...
+Completed 1-flip analysis in 0.0507s
+
+Cost distribution after 1-flip:
+  Phi=2: 2 edges <-- MINIMUM (conservation)
+  Phi=3: 8 edges
+  Phi=4: 12 edges
+  Phi=5: 20 edges
+  Phi=6: 19 edges
+  Phi=7: 26 edges
+  Phi=8: 29 edges
+  Phi=9: 48 edges
+  Phi=10: 59 edges
+  Phi=11: 57 edges
+  Phi=12: 71 edges
+  Phi=13: 47 edges
+  Phi=14: 20 edges
+  Phi=16: 31 edges
+  Phi=17: 101 edges
+  Phi=18: 21 edges
+  Phi=19: 14 edges
+  Phi=20: 54 edges
+  Phi=22: 43 edges
+  Phi=23: 61 edges
+  Phi=25: 12 edges
+  Phi=26: 24 edges
+  Phi=29: 20 edges
+  Phi=31: 2 edges
+  Phi=32: 24 edges
+  Phi=33: 10 edges
+  Phi=34: 12 edges
+  Phi=35: 2 edges
+  Phi=36: 20 edges
+  Phi=37: 16 edges
+  Phi=38: 7 edges
+  Phi=40: 8 edges
+  Phi=45: 3 edges
+
+Best 1-flip results (Phi=2):
+  add(13,42) -> K5=2, I5=0, Phi=2
+  add(24,32) -> K5=2, I5=0, Phi=2
+
+  ** CONSERVATION LAW CONFIRMED **
+  Original: K5=0, I5=2
+  Best flip: K5=2, I5=0
+  Conflicts TRANSFORM (K5 <-> I5), never vanish
+
+
+--- Analysis of core256 (N=43) ---
+Initial state: K5=2, I5=0, Phi=2 (computed in 0.68s)
+
+  K5(1) = [13, 16, 26, 27, 42]
+  K5(2) = [15, 16, 26, 27, 42]
+  Intersection: [16, 26, 27, 42] (4/5 shared)
+
+Exhaustive 1-flip analysis (903 edges) using fast incremental count...
+Completed 1-flip analysis in 0.0426s
+
+Cost distribution after 1-flip:
+  Phi=2: 2 edges <-- MINIMUM (conservation)
+  Phi=3: 9 edges
+  Phi=4: 10 edges
+  Phi=5: 22 edges
+  Phi=6: 20 edges
+  Phi=7: 25 edges
+  Phi=8: 30 edges
+  Phi=9: 41 edges
+  Phi=10: 56 edges
+  Phi=11: 65 edges
+  Phi=12: 68 edges
+  Phi=13: 51 edges
+  Phi=14: 19 edges
+  Phi=15: 1 edges
+  Phi=16: 34 edges
+  Phi=17: 98 edges
+  Phi=18: 24 edges
+  Phi=19: 13 edges
+  Phi=20: 52 edges
+  Phi=22: 43 edges
+  Phi=23: 64 edges
+  Phi=25: 13 edges
+  Phi=26: 22 edges
+  Phi=28: 2 edges
+  Phi=29: 16 edges
+  Phi=32: 24 edges
+  Phi=33: 10 edges
+  Phi=34: 11 edges
+  Phi=36: 22 edges
+  Phi=37: 14 edges
+  Phi=38: 8 edges
+  Phi=40: 10 edges
+  Phi=45: 4 edges
+
+Best 1-flip results (Phi=2):
+  remove(16,27) -> K5=0, I5=2, Phi=2
+  remove(26,42) -> K5=0, I5=2, Phi=2
+
+  ** CONSERVATION LAW CONFIRMED **
+  Original: K5=2, I5=0
+  Best flip: K5=0, I5=2
+  Conflicts TRANSFORM (K5 <-> I5), never vanish
+
+
+========================================================================
+CONCLUSION
+========================================================================
+
+The empirical evidence demonstrates that Phi=2 is a topological
+fixed point for McKay core extensions to n=43. Single-edge flips
+transform K5 conflicts into I5 conflicts (or vice versa) but
+the total conflict count Phi = K5 + I5 never drops below 2.
+
+This 'Conflict Conservation Law' suggests that the energy landscape
+around McKay core extensions has a structural barrier preventing
+local search methods from reaching Phi=0.

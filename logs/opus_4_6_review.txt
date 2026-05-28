@@ -1,0 +1,193 @@
+# KONSULTACJA AKADEMICKA: PELNA RECENZJA I&nbsp;DEKONSTRUKCJA
+
+## CZESC I: MODELOWANIE FORMALNE "PRAWA ZACHOWANIA KONFLIKTOW"
+
+### 1.1 Diagnoza terminologiczna
+
+Termin "topologiczny punkt staly" (topological fixed point) jest w&nbsp;obecnym uzyciu **nieprecyzyjny i&nbsp;potencjalnie mylacy**. Punkt staly w&nbsp;sensie topologicznym (Brouwer, Lefschetz, Banach) wymaga:
+- zdefiniowanego odwzorowania ciaglego f: X -> X,
+- wykazania, ze&nbsp;f(x) = x dla&nbsp;pewnego x.
+
+W&nbsp;waszym kontekscie nie ma ani przestrzeni topologicznej w&nbsp;sensie klasycznym, ani odwzorowania ciaglego. Macie do&nbsp;czynienia z&nbsp;**dyskretnym krajobrazem kombinatorycznym** i&nbsp;**lokalnym minimum funkcji kosztu na&nbsp;grafie sasiedztwa**. To jest fundamentalnie inna struktura.
+
+### 1.2 Poprawna formalizacja
+
+Proponuje nastepujacy rygorystyczny aparat:
+
+**Definicja 1 (Przestrzen konfiguracji).** Niech G = (V, E) bedzie grafem Ramsey(5,5) na&nbsp;n=42 wierzcholkach. Definiujemy przestrzen rozszerzen jako hiperkostke:
+
+```
+X(G) = {0,1}^42
+```
+
+gdzie x = (x_1, ..., x_42) in X(G) koduje sasiedztwo nowego wierzcholka v_43.
+
+**Definicja 2 (Funkcja kosztu Phi).** Dla&nbsp;x in X(G) definiujemy:
+
+```
+Phi(G, x) = |{S in binom(V cup {v_43}, 5) : S indukuje K5 w&nbsp;G_x}|
+           + |{S in binom(V cup {v_43}, 5) : S indukuje I5 w&nbsp;G_x}|
+```
+
+gdzie G_x oznacza graf na&nbsp;43 wierzcholkach powstaly przez rozszerzenie G o&nbsp;v_43 z&nbsp;sasiedztwem x.
+
+**Definicja 3 (Graf sasiedztwa Hamminga).** Na&nbsp;X(G) definiujemy graf H(G) = (X(G), E_H) gdzie:
+
+```
+{x, y} in E_H  <=>  d_H(x, y) = 1
+```
+
+(sasiedztwo Hamminga -- roznice na&nbsp;dokladnie jednej wspolrzednej).
+
+**Definicja 4 (Rozszerzony graf sasiedztwa z&nbsp;flipami krawedzi rdzenia).** Definiujemy przestrzen stanow:
+
+```
+Omega = {(G', x) : G' jest 1-flip modyfikacja G, x in X(G')}
+```
+
+z&nbsp;grafem sasiedztwa L(Omega) laczacym stany rozniacce sie jednym flipem krawedzi w&nbsp;rdzeniu LUB&nbsp;jednym bitem w&nbsp;x.
+
+**Definicja 5 (Lokalne minimum).** Punkt x* in X(G) jest lokalnym minimum Phi wzgledem H(G) jesli:
+
+```
+Phi(G, x*) <= Phi(G, y)  dla&nbsp;kazdego y : d_H(x*, y) = 1
+```
+
+**Twierdzenie (empiryczne, wymagajace dowodu lub&nbsp;pelnej weryfikacji).** Dla&nbsp;kazdego z&nbsp;656 rdzeni McKay'a&nbsp;G_i:
+
+```
+min_{x in X(G_i)} Phi(G_i, x) = 2
+```
+
+Ponadto, dla&nbsp;kazdego x* realizujacego to minimum, x* jest lokalnym minimum w&nbsp;rozszerzonym grafie sasiedztwa L(Omega), tzn. zadna kombinacja jednego flipu krawedzi rdzenia i/lub&nbsp;jednego bitu rozszerzenia nie obniza Phi ponizej 2.
+
+**Definicja 6 (Prawo zachowania -- precyzyjna wersja).** Niech x* bedzie minimum-kosztowym rozszerzeniem rdzenia G z&nbsp;Phi(G, x*) = 2, realizowanym przez dokladnie dwa konflikty C_1, C_2 in binom(V cup {v_43}, 5). Definiujemy:
+
+```
+type(C) = +1 jesli C jest K5, type(C) = -1 jesli C jest I5
+```
+
+Obserwacja empiryczna: Dla&nbsp;kazdego sasiada y in N_H(x*) z&nbsp;Phi(G, y) = 2 zachodzi:
+
+```
+sum_{C in conflicts(y)} type(C) = -sum_{C in conflicts(x*)} type(C)
+```
+
+Innymi slowy: jedyne przejscia zachowujace Phi=2 sa&nbsp;**inwersja typow** -- dwa konflikty K5 staja sie dwoma I5 (lub&nbsp;odwrotnie).
+
+### 1.3 Wlasciwa terminologia zamiast "topologiczny punkt staly"
+
+Proponuje nastepujace alternatywne okreslenia, ktore&nbsp;sa&nbsp;matematycznie obronne:
+
+1. **"Lokalne minimum o&nbsp;glebokosci 1 w&nbsp;krajobrazie Hamminga"** -- precyzyjne, ale&nbsp;mniej efektowne.
+2. **"Frustracja kombinatoryczna"** (combinatorial frustration) -- termin z&nbsp;fizyki spinow, dobrze ugruntowany w&nbsp;literaturze o&nbsp;CSP i&nbsp;grafach losowych.
+3. **"Bariera energetyczna rzedu 1"** -- oznacza, ze&nbsp;przejscie z&nbsp;Phi=2 do&nbsp;Phi=0 wymaga jednoczesnej zmiany co najmniej 2 bitow (nie jest osiagalne 1-flipem).
+4. **"Zachowanie parzystosci konfliktow"** (conflict parity conservation) -- jesli chcecie podkreslic transformacje K5 <-> I5.
+
+**REKOMENDACJA:** Uzywajcie terminu **"kombinatoryczna frustracja"** lub&nbsp;**"nieusuwalne lokalne minimum"** zamiast "topologiczny punkt staly". Termin "Prawo Zachowania Konfliktow" mozna zachowac jako nazwe robocza/empiryczna, ale&nbsp;nalezy jasno zaznaczyc, ze&nbsp;jest to **obserwacja empiryczna** (empirical observation), a&nbsp;nie udowodnione twierdzenie.
+
+### 1.4 Algebraiczna interpretacja (opcjonalna, dla&nbsp;glebszego artykulu)
+
+Mozna rowniez sformalizowac to w&nbsp;jezyku **homologii symplicjalnej**:
+
+Niech Delta_K5(G_x) bedzie kompleksem symplicjalnym 4-klik w&nbsp;G_x, a&nbsp;Delta_I5(G_x) analogicznym kompleksem dla&nbsp;zbiorow niezaleznych. Konflikty Phi odpowiadaja 4-sympleksom w&nbsp;tych kompleksach. Prawo zachowania mozna interpretowac jako:
+
+```
+[Delta_K5(G_x)] + [Delta_I5(G_x)] in H_4(...)  jest niezerowa klasa
+```
+
+Jednak ta interpretacja wymaga znacznie wiecej pracy i&nbsp;nie polecam jej na&nbsp;tym etapie -- byloby to overengineering dla&nbsp;preprintu o&nbsp;charakterze obliczeniowym.
+
+---
+
+## CZESC II: KRYTYKA METODOLOGII -- SLABE PUNKTY
+
+### 2.1 KRYTYCZNY PROBLEM NR 1: Zakres weryfikacji "Prawa Zachowania"
+
+W&nbsp;zalaczonym `conservation_law.txt` przedstawiono analize **DWOCH** rdzeni (core42 i&nbsp;core256). Tymczasem w&nbsp;artykule twierdzicie, ze&nbsp;prawo zachodzi dla&nbsp;**wszystkich 656 rdzeni**. To jest fundamentalna luka:
+
+- Jesli analizowaliscie wszystkie 656 rdzeni, musicie to jednoznacznie udokumentowac (plik CSV z&nbsp;wynikami dla&nbsp;kazdego rdzenia).
+- Jesli analizowaliscie tylko kilka przykladow, musicie to jasno zaznaczyc i&nbsp;zmienic sformulowania z&nbsp;"for all" na&nbsp;"for sampled cores".
+
+**McKay lub&nbsp;Radziszowski natychmiast to zauwazy.** Recenzent zapyta: "Skad wiadomo, ze&nbsp;nie istnieje rdzen G_j dla&nbsp;ktorego min Phi = 2, ale&nbsp;1-flip daje Phi=1 lub&nbsp;Phi=0?"
+
+**NAPRAWA:** Uruchomic pelna analize 1-flip dla&nbsp;WSZYSTKICH 656 rdzeni i&nbsp;opublikowac pelny plik wynikow. Alternatywnie, jasno ograniczyc twierdzenie do&nbsp;zbadanych rdzeni.
+
+### 2.2 KRYTYCZNY PROBLEM NR 2: 1-flip to za&nbsp;malo
+
+Wykazaliscie, ze&nbsp;**1-flip krawedzi rdzenia** nie obniza Phi ponizej 2. Ale&nbsp;to jest bardzo slabe twierdzenie! Przestrzen mozliwych modyfikacji obejmuje:
+
+- **2-flipy** (binom(903, 2) ~ 407,000 par krawedzi)
+- **k-flipy** dla&nbsp;k >= 3
+- **Zmiana bitu rozszerzenia x_i** (42 mozliwosci)
+- **Jednoczesna zmiana bitu rozszerzenia + flip krawedzi rdzenia**
+
+Jesli nie zbadaliscie przynajmniej 2-flipow, recenzent moze slusznie zarzucic, ze&nbsp;wasz "punkt staly" jest jedynie **1-lokalnym minimum**, co jest trywialna obserwacja dla&nbsp;wielu problemow CSP.
+
+**NAPRAWA:** Albo:
+(a) Zbadac 2-flipy (kosztowne obliczeniowo, ale&nbsp;wykonalne dla&nbsp;wybranych rdzeni), albo
+(b) Jasno ograniczyc twierdzenie: "Phi=2 jest 1-lokalnym minimum w&nbsp;przestrzeni flipow krawedzi rdzenia" i&nbsp;nie twierdzic nic wiecej.
+
+### 2.3 KRYTYCZNY PROBLEM NR 3: Nadinterpretacja "Prawa Zachowania"
+
+Zjawisko, ktore&nbsp;obserwujecie, jest **dobrze znane** w&nbsp;literaturze o&nbsp;CSP i&nbsp;SAT pod&nbsp;nazwa **"plateau"** lub&nbsp;**"lokalne minimum z&nbsp;degeneracjami"**. W&nbsp;kontekscie problemow kolorowania grafow i&nbsp;Ramsey'a, frustracja lokalna jest standardowym zjawiskiem.
+
+Recenzent (szczegolnie McKay) moze argumentowac:
+
+> "To, ze&nbsp;1-flip nie obniza kosztu, jest trywialna konsekwencja struktury 4-klik i&nbsp;4-zbiorow niezaleznych. Kazdy 4-element wspoldzielony przez oba konflikty tworzy 'zamek' -- flip jednej krawedzi w&nbsp;tym 4-elemencie niszczy jeden konflikt ale&nbsp;tworzy drugi. To nie jest 'prawo zachowania' -- to prosta kombinatoryka."
+
+I&nbsp;bedzie mial racje. Fakt, ze&nbsp;dwa konflikty dzielace 4 z&nbsp;5 wierzcholkow sa&nbsp;"sprzezone" (flip krawedzi wspolnej niszczy jeden i&nbsp;tworzy drugi) wynika bezposrednio z&nbsp;definicji K5 i&nbsp;I5.
+
+**NAPRAWA:** Zredukowac retoryke. Zamiast "Conflict Conservation Law" (co sugeruje fundamentalne prawo natury), uzywac:
+
+- "Empiryczna obserwacja sprzezenia konfliktow" (empirical conflict coupling observation)
+- Wyraznie wyjasniac mechanizm: "Dwa konflikty dzielace 4 wierzcholki sa&nbsp;sprzezone -- eliminacja jednego przez flip wspolnej krawedzi nieuchronnie tworzy drugi"
+- Nie uzywac slow "law", "topological", "fixed point" bez formalnego dowodu
+
+### 2.4 PROBLEM NR 4: Warunek kompletnosci katalogu
+
+Prawidlowo zaznaczacie, ze&nbsp;wynik jest warunkowy. Jednak sformulowanie "If the McKay catalog is complete, then R(5,5) = 43" jest **zbyt mocne** w&nbsp;kontekscie waszej pracy. Wy weryfikujecie jedynie **rozszerzalnosc o&nbsp;jeden wierzcholek**. Pelny argument wymaga:
+
+(a) Kompletnosc katalogu (zewnetrzna hipoteza).
+(b) Fakt, ze&nbsp;kazdy Ramsey(5,5) graf na&nbsp;43 wierzcholkach musi zawierac jako podgraf indukowany Ramsey(5,5) graf na&nbsp;42 wierzcholkach.
+(c) Wasz wynik: zaden z&nbsp;656 grafow nie rozszerza sie.
+
+Punkt (b) jest oczywisty (usuniecie dowolnego wierzcholka z&nbsp;Ramsey(5,5) na&nbsp;43 daje Ramsey(5,5) na&nbsp;42), ale&nbsp;nalezy go **explicite** sformulowac w&nbsp;dowodzie.
+
+### 2.5 PROBLEM NR 5: Brak porownania z&nbsp;wczesniejszymi weryfikacjami
+
+McKay i&nbsp;Radziszowski sami wiedzieli o&nbsp;nierozszerzalnosci tych grafow (to jest implicit w&nbsp;ich pracy z&nbsp;1997). Wasz wklad to:
+- Niezalezna weryfikacja innym narzedziem (CaDiCaL vs. ich oryginalny kod).
+- Dokumentacja krajobrazu energetycznego (Phi=2 minimum).
+- Obserwacja sprzezenia konfliktow.
+
+Musicie jasno odroznic, co jest **nowe** (krajobraz, sprzezenie), a&nbsp;co jest **reprodukcja** (UNSAT dla&nbsp;wszystkich 656).
+
+### 2.6 PROBLEM NR 6: Twierdzenie o&nbsp;min Phi = 2
+
+Twierdzicie, ze&nbsp;minimum Phi wynosi dokladnie 2 dla&nbsp;kazdego rdzenia. Jak to ustaliliscie? Jesli przez pelne przeszukanie X(G) = {0,1}^42 (4 biliardy konfiguracji), to jest to nierealistyczne. Jesli przez solver optymalizacyjny (MaxSAT, pseudo-Boolean optimization), to musicie to jasno opisac.
+
+**NAPRAWA:** Opisac dokladna metode ustalenia min Phi = 2. Prawdopodobnie uzyliscie:
+- UNSAT dla&nbsp;Phi=0 (wasz glowny wynik SAT).
+- Phi=1 rowniez UNSAT (czy&nbsp;to weryfikowaliscie?? Jesli nie, macie luke!).
+- Znalezienie witnessa dla&nbsp;Phi=2 (przez heurystyke lub&nbsp;solver).
+
+Jesli nie weryfikowaliscie Phi=1 jako UNSAT, to nie mozecie twierdzic, ze&nbsp;minimum to dokladnie 2. Moze byc 1!
+
+---
+
+## CZESC III: KONKRETNE POPRAWKI W&nbsp;paper.md
+
+### POPRAWKA 1: Tytul
+
+**Obecny:** "Independent Computational Verification of R(5,5) Extension Barriers"
+
+**Proponowany:** "Independent SAT-Based Verification of Non-Extendability for All Known Ramsey(5,5) Graphs on 42 Vertices, with Empirical Analysis of the Minimum-Cost Extension Landscape"
+
+Uzasadnienie: Obecny tytul sugeruje, ze&nbsp;udowodniliscie cos o&nbsp;R(5,5). W&nbsp;rzeczywistosci potwierdziliscie znany wynik nowym narzedziem i&nbsp;dodaliscie obserwacje empiryczna.
+
+### POPRAWKA 2: Abstract -- ostatnie zdanie
+
+**Obecne:** "suggesting that Phi=2 is a&nbsp;topological fixed point in the energy landscape"
+
+**Zamiennik:** "indicating that Phi=2 is a&nbsp;1-local minimum in the Hamming neighborhood of core extensions, with conflict type

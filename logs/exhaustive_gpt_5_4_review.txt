@@ -1,0 +1,454 @@
+Poniej przedstawiam formalna, krytyczna recenzje akademicka calego przedstawionego archiwum, z&nbsp;rozdzieleniem na: (I) poprawnosc matematyczna, (II) audyt kodu, (III) ocene preprintu, (IV) ocene depozytu jako calosci, oraz&nbsp;(V) koncowy werdykt redakcyjny.
+
+Bede bardzo bezposredni: glowny wynik SAT-owy jest w&nbsp;swojej idei poprawny i&nbsp;matematycznie standardowy, ale&nbsp;obecna forma archiwum nie jest jeszcze gotowa do&nbsp;bezwarunkowego "peer-review sign-off" w&nbsp;sensie publikacji w&nbsp;czolowym czasopismie kombinatorycznym. Nadaje sie natomiast po&nbsp;istotnych poprawkach do&nbsp;sensownego, wartosciowego depozytu replikacyjnego i&nbsp;ewentualnie do&nbsp;technicznego preprintu obliczeniowego. Najwiekszy problem nie lezy w&nbsp;samym rdzeniu SAT, lecz&nbsp;w&nbsp;nadmiernych, nieudowodnionych interpretacjach dotyczacych "Conflict Conservation Law", w&nbsp;niestabilnosci narracji, oraz&nbsp;w&nbsp;kilku brakach dokumentacyjnych i&nbsp;metodologicznych.
+
+==================================================
+I. MATHEMATICAL RIGOR AND COMPLETENESS
+==================================================
+
+1. Proposition 1: logika i&nbsp;poprawka formalna
+
+Proposition 1 jest zasadniczo poprawna. To jest standardowy argument dziedziczenia przez usuniecie wierzcholka.
+
+Schemat logiczny jest nastepujacy:
+
+- Jesli istnieje graf H na&nbsp;43 wierzcholkach bez K5 i&nbsp;bez I5,
+- to dla&nbsp;dowolnego wierzcholka v graf H-v na&nbsp;42 wierzcholkach tez nie zawiera K5 ani I5,
+- wiec H-v jest grafem Ramsey(5,5) na&nbsp;42 wierzcholkach,
+- z&nbsp;zalozonej pelnosci katalogu wynika, ze&nbsp;H-v jest izomorficzny z&nbsp;jednym z&nbsp;katalogowanych rdzeni,
+- a&nbsp;zatem ten rdzen ma jedno-wierzcholkowe rozszerzenie do&nbsp;grafu Ramsey(5,5) na&nbsp;43 wierzcholkach,
+- sprzecznosc.
+
+To jest poprawne.
+
+2. Ukryte zalozenia
+
+Sa&nbsp;jednak dwa zalozenia, ktore&nbsp;musza byc zapisane jeszcze bardziej ostro niz obecnie:
+
+(a) Pelnosc katalogu do&nbsp;izomorfizmu.
+To jest zalozenie absolutnie kluczowe. Bez niego wynik nie implikuje R(5,5)=43, lecz&nbsp;jedynie:
+"zaden z&nbsp;656 testowanych reprezentantow (328 grafow i&nbsp;ich dopelnienia) nie ma jedno-wierzcholkowego rozszerzenia."
+
+W&nbsp;paper.md jest to juz warunkowane, co jest dobre, ale&nbsp;w&nbsp;README i&nbsp;metadanych miejscami brzmi zbyt kategorycznie.
+
+(b) Poprawnosc identyfikacji "656 cores".
+Formalnie, jesli plik g6 zawiera 328 nieizomorficznych grafow, to testowanie ich dopelnien osobno daje 656 instancji, ale&nbsp;niekoniecznie 656 nieizomorficznych grafow. Niektore moga byc samodopelnialne lub&nbsp;dopelnienie moze byc izomorficzne do&nbsp;innego wpisu. To nie szkodzi poprawnosci obliczen, ale&nbsp;szkodzi precyzji sformulowan. Nalezy pisac:
+"656 tested instances obtained from 328 catalog graphs and their complements"
+zamiast sugerowac automatycznie "656 known non-isomorphic cores".
+
+3. Czy&nbsp;SAT redukcja jest matematycznie kompletna?
+
+Tak, dla&nbsp;problemu jedno-wierzcholkowego rozszerzenia redukcja jest kompletna i&nbsp;bardzo czysta.
+
+Dla&nbsp;ustalonego grafu G na&nbsp;42 wierzcholkach:
+- kazdy potencjalny K5 lub&nbsp;I5 w&nbsp;rozszerzeniu musi zawierac nowy wierzcholek, bo&nbsp;sam G nie ma K5 ani I5;
+- zatem wystarczy kontrolowac wszystkie K4 i&nbsp;I4 w&nbsp;G;
+- klauzule:
+  - dla&nbsp;K4: nie mozna dolaczyc nowego wierzcholka do&nbsp;wszystkich czterech,
+  - dla&nbsp;I4: nowy wierzcholek musi byc polaczony z&nbsp;co najmniej jednym z&nbsp;czterech.
+
+To daje rownowaznosc:
+SAT <=> istnieje rozszerzenie bez K5 i&nbsp;I5.
+
+To jest poprawne.
+
+4. Czy&nbsp;"if the McKay catalog is complete, then R(5,5)=43" jest poprawne?
+
+Tak, ale&nbsp;tylko po&nbsp;dodaniu:
+"and if the input file indeed faithfully represents that catalog."
+
+W&nbsp;sensie matematycznym to drobiazg, w&nbsp;sensie archiwizacji obliczeniowej - nie. W&nbsp;pracy obliczeniowej trzeba rozdzielic:
+- twierdzenie matematyczne warunkowe,
+- zaufanie do&nbsp;zrodla danych,
+- zaufanie do&nbsp;implementacji.
+
+5. Najwiekszy problem merytoryczny: "Conflict Conservation Law"
+
+To nie jest prawo, nie jest twierdzenie, nie jest niezmiennik, nie jest "topological fixed point" w&nbsp;sensie matematycznym. W&nbsp;najlepszym razie jest to:
+"empirical local phenomenon observed for selected minimum-cost witnesses under a&nbsp;specified neighborhood model."
+
+W&nbsp;paper.md jest juz pewne zlagodzenie, ale&nbsp;nadal:
+- terminologia jest zbyt mocna,
+- miejscami sugeruje sie uniwersalnosc,
+- miejscami miesza sie obserwacje dla&nbsp;dwoch przykladow z&nbsp;twierdzeniami o&nbsp;wszystkich 656 rdzeniach.
+
+Jesli chcecie zachowac ten fragment, nalezy bezwzglednie zmienic nazewnictwo na&nbsp;cos w&nbsp;rodzaju:
+"Observed two-conflict exchange phenomenon"
+albo
+"Empirical local conflict-exchange pattern at Phi=2"
+
+Slowa, ktorych nie powinno byc w&nbsp;wersji akademickiej bez dowodu:
+- law
+- conservation law
+- topological fixed point
+- parity conservation
+- harmonic oscillator
+- invariant
+
+To wszystko jest retorycznie efektowne, ale&nbsp;matematycznie nieuprawnione.
+
+==================================================
+II. CODE CORRECTNESS AUDIT
+==================================================
+
+A. prove_all_cores.py
+
+Oglna ocena:
+Kod jest koncepcyjnie poprawny i&nbsp;zaskakujaco czysty jak na&nbsp;skrypt replikacyjny. Glowna logika SAT jest dobra. Nie widze bledu, ktory&nbsp;podwazalby glowny wynik, ale&nbsp;widze kilka punktow wymagajacych korekty lub&nbsp;doprecyzowania.
+
+1. graph6_to_adj
+
+Dekoder wyglada zasadniczo poprawnie dla&nbsp;standardowego graph6.
+
+Uwagi:
+- Nie ma walidacji dlugosci danych wzgledem oczekiwanej liczby bitow n(n-1)/2.
+- Nie ma obslugi malformed input.
+- Dla&nbsp;tego zastosowania to nie jest krytyczne, jesli plik pochodzi z&nbsp;zaufanego zrodla.
+
+2. complement_adj
+
+Poprawne.
+
+3. verify_ramsey
+
+Logicznie poprawne.
+Sprawdza kazdy 5-zbior i&nbsp;liczy K5 oraz&nbsp;I5.
+
+Uwagi:
+- Zmienna masks jest obliczana i&nbsp;nieuzywana.
+- To tylko kosmetyka.
+
+4. enumerate_k4_i4
+
+To jest najwazniejszy fragment przed SAT i&nbsp;wyglada poprawnie.
+
+Logika:
+- dla&nbsp;kazdej trojki i<j<k:
+  - jesli tworzy K3, to szukamy l dajacego K4,
+  - jesli tworzy I3, to szukamy l dajacego I4.
+
+To enumeruje kazdy K4 i&nbsp;I4 dokladnie raz.
+Nie widze bledu logicznego.
+
+5. build_extension_sat
+
+Poprawne.
+Mapowanie wierzcholkow 0..41 na&nbsp;zmienne 1..42 jest standardowe.
+
+6. solve_sat
+
+Poprawne, ale&nbsp;z&nbsp;jednym zastrzezeniem metodologicznym:
+- fallback z&nbsp;Cadical153 do&nbsp;Glucose4 jest praktyczny, ale&nbsp;dla&nbsp;archiwum dowodowego nalezy jawnie logowac, ktory&nbsp;solver zostal uzyty.
+- Obecnie paper twierdzi "we&nbsp;use CaDiCaL 1.5.3", ale&nbsp;kod moze uruchomic Glucose4. To trzeba uzgodnic.
+
+7. main: logika eksperymentu
+
+Poprawna.
+
+Wazna uwaga:
+- core_id numeruje instancje od&nbsp;0 do&nbsp;655, ale&nbsp;w&nbsp;logu format "[{core_id:4d}/{total_graphs}]" sugeruje licznik 1-based. To tylko estetyka.
+
+8. Potencjalny problem terminologiczny, nie logiczny
+
+Jesli jakis graf z&nbsp;pliku nie bylby Ramsey(5,5), kod go pominie.
+To jest rozsadne defensywnie, ale&nbsp;jesli celem jest "proof over the McKay catalog", to pojawienie sie SKIP_NOT_RAMSEY powinno byc traktowane jako blad krytyczny, a&nbsp;nie lagodne pominiecie.
+W&nbsp;obecnej wersji:
+- to nie podwaza wyniku, jesli skip_count=0,
+- ale&nbsp;dla&nbsp;rygoru lepiej byloby przerwac wykonanie przy&nbsp;pierwszym takim przypadku.
+
+9. Brak certyfikatow UNSAT
+
+To jest najwiekszy brak z&nbsp;punktu widzenia "proof archive".
+
+Skrypt wywoluje solver i&nbsp;zapisuje tylko werdykt UNSAT.
+Nie zapisuje:
+- DRAT/LRAT proof,
+- proof trace,
+- ani niezaleznej walidacji certyfikatu.
+
+W&nbsp;informatyce teoretycznej i&nbsp;formalnej kombinatoryce "rigorously proven UNSAT" bez certyfikatu jest akceptowalne tylko w&nbsp;slabszym sensie praktycznym, nie w&nbsp;najmocniejszym sensie formal proof artifact.
+
+Jesli chcecie mocno podniesc wartosc archiwum, nalezy:
+- generowac CNF dla&nbsp;kazdego rdzenia,
+- uruchomic solver z&nbsp;proof logging,
+- dolaczyc certyfikaty lub&nbsp;przynajmniej pipeline do&nbsp;ich odtworzenia i&nbsp;sprawdzenia.
+
+B. conservation_law.py
+
+Tu sytuacja jest znacznie slabsza.
+
+1. Najpowazniejszy problem: brak reprodukowalnosci z&nbsp;depozytu
+
+Skrypt szuka plikow:
+- r55_43_score2_from_core42.txt
+- r55_43_score2_from_core256.txt
+
+w&nbsp;katalogu workspace, poza depozytem Zenodo.
+
+To oznacza, ze&nbsp;skrypt w&nbsp;przedstawionej postaci nie jest samowystarczalny i&nbsp;nie jest reprodukowalny z&nbsp;samego archiwum.
+To jest powazna wada.
+
+2. count_k5_i5
+
+Pelne liczenie jest poprawne.
+
+3. find_conflicts
+
+Poprawne.
+
+4. count_k5_i5_incremental
+
+To jest kluczowy fragment i&nbsp;wymaga bardzo ostrej oceny.
+
+Dla&nbsp;pojedynczego flipa krawedzi (u,v), jedyne K5/I5 ktore&nbsp;moga zmienic status to te zawierajace u&nbsp;i&nbsp;v. To jest poprawna zasada.
+
+Algorytm:
+- jesli usuwamy istniejaca krawedz:
+  - odejmujemy wszystkie K5 zawierajace (u,v),
+  - dodajemy wszystkie I5, ktore&nbsp;po&nbsp;usunieciu (u,v) powstaja;
+- jesli dodajemy nieistniejaca krawedz:
+  - dodajemy wszystkie K5 zawierajace (u,v),
+  - odejmujemy wszystkie I5 zawierajace (u,v).
+
+To jest logicznie poprawne.
+
+Jednak mam trzy zastrzezenia:
+
+(a) Brak walidacji incremental vs full recount.
+Skrypt nigdzie nie sprawdza, czy&nbsp;wynik incrementalny zgadza sie z&nbsp;pelnym przeliczeniem dla&nbsp;kazdego flipa. W&nbsp;pracy badawczej to powinno byc obowiazkowe przynajmniej w&nbsp;trybie debug/audit.
+
+(b) Nie ma ochrony przed bledami znaku lub&nbsp;podwojnym liczeniem.
+Ja nie widze tu bledu, ale&nbsp;bez testow krzyzowych nie nazwalbym tego "optimized incremental clique counting" w&nbsp;sensie dowodowym.
+
+(c) Komentarz "O(N) incremental clique counting algorithm" z&nbsp;pytania recenzenckiego jest niepoprawny.
+To nie jest O(N). To jest raczej O(C(t,3)), gdzie t to liczba wspolnych sasiadow lub&nbsp;wspolnych niesasiadow, czyli w&nbsp;pesymistycznym przypadku O(N^3). Dla&nbsp;N=43 to nadal jest szybkie, ale&nbsp;nie nalezy tego opisywac jako O(N).
+
+5. Niespojnosc z&nbsp;paper.md
+
+Paper twierdzi:
+- "For each tested core G, we&nbsp;examined the minimum of Phi(x) using local optimization search. In all 656 cores, the minimum value found was exactly 2."
+
+Natomiast conservation_law.py analizuje tylko dwa zewnetrzne pliki, nie wszystkie 656 rdzeni.
+To jest bardzo powazna niespojnosc miedzy tekstem pracy a&nbsp;kodem dostarczonym w&nbsp;depozycie.
+
+Jesli rzeczywiscie macie dane dla&nbsp;wszystkich 656, trzeba:
+- dolaczyc skrypt, ktory&nbsp;to liczy dla&nbsp;wszystkich 656,
+- dolaczyc wyniki per core,
+- opisac metode optymalizacji i&nbsp;jej gwarancje lub&nbsp;brak gwarancji.
+
+W&nbsp;obecnej postaci twierdzenie "in all 656 cores, the minimum value found was exactly 2" nie jest nalezycie udokumentowane przez przedstawiony kod.
+
+==================================================
+III. PREPRINT REVIEW: paper.md
+==================================================
+
+1. Co jest dobre
+
+Paper ma kilka mocnych stron:
+- rdzen matematyczny jest prosty i&nbsp;zrozumialy;
+- Proposition 1 jest trafnie umieszczona jako most logiczny;
+- SAT encoding jest poprawnie wyjasnione;
+- ograniczenia i&nbsp;warunkowosc wyniku sa&nbsp;przynajmniej czesciowo zaznaczone;
+- tekst jest czytelny dla&nbsp;odbiorcy z&nbsp;kombinatoryki obliczeniowej.
+
+2. Co dyskwalifikuje go obecnie jako tekst "high-impact journal ready"
+
+(a) Styl jest zbyt nierowny.
+Fragmenty 1-3 sa&nbsp;wzglednie akademickie, ale&nbsp;czesc dotyczaca "Conflict Conservation Law" ma ton zbyt spekulatywny i&nbsp;miejscami popularnonaukowy.
+
+(b) Za&nbsp;mocne twierdzenia bez adekwatnego dowodu.
+Przyklady:
+- "minimum value found was exactly 2 for every tested core" bez dostatecznej dokumentacji metodologicznej,
+- "persistent local-rigidity pattern" na&nbsp;podstawie selected witnesses,
+- "Parity Conservation" bez twierdzenia i&nbsp;dowodu,
+- "topological fixed point" bez formalizacji.
+
+(c) Brak precyzyjnego rozdzialu miedzy:
+- wyniki dowodowe,
+- wyniki eksperymentalne,
+- hipotezy interpretacyjne.
+
+To musi byc rozdzielone bardzo ostro.
+
+(d) Brak formalnych artefaktow dowodowych.
+Dla&nbsp;publikacji obliczeniowej wysokiej klasy oczekiwalbym:
+- jawnego opisu instancji CNF,
+- liczby klauzul per rdzen,
+- proof logging lub&nbsp;przynajmniej niezaleznej walidacji,
+- moze drugiego solvera jako cross-check.
+
+(e) Brak porzadnego osadzenia bibliograficznego.
+W&nbsp;szczegolnosci:
+- McKay, Radziszowski, Exoo (1997) jako "unpublished manuscript" jest slabe bibliograficznie;
+- trzeba precyzyjnie wskazac zrodlo katalogu;
+- warto odroznic historyczne wyliczenie od&nbsp;waszej niezaleznej replikacji.
+
+3. Czy&nbsp;nadaje sie na&nbsp;arXiv?
+
+Tak, po&nbsp;poprawkach - jako technical note / computational verification note.
+Nie w&nbsp;obecnej formie bez redakcji.
+
+4. Czy&nbsp;nadaje sie do&nbsp;top journal?
+
+W&nbsp;obecnej formie: nie.
+
+Powody:
+- glowny wynik jest replikacyjny, nie nowy twierdzeniowo;
+- brak certyfikatow UNSAT;
+- druga czesc jest nadmiernie spekulatywna;
+- styl i&nbsp;framing nie sa&nbsp;jeszcze na&nbsp;poziomie czasopisma typu JCTB, CPC, czy&nbsp;Journal of Symbolic Computation.
+
+5. Jak nalezy przebudowac paper
+
+Rekomendowana struktura:
+
+Section A. Certified or uncertified independent SAT replication
+- tylko to, co jest twarde i&nbsp;w&nbsp;pelni udokumentowane.
+
+Section B. Empirical observations on near-optimal extensions
+- bez slow "law", "fixed point", "conservation"
+- tylko "observed on selected witnesses" albo "observed on all witnesses for which a&nbsp;Phi=2 assignment was obtained by method X"
+
+Appendix
+- solver versions,
+- hashes,
+- exact command lines,
+- CNF statistics,
+- optional proof artifacts.
+
+==================================================
+IV. ZENODO FINAL ASSESSMENT: READINESS, REPRODUCIBILITY, SCHOLARLY IMPACT
+==================================================
+
+1. Mocne strony depozytu
+
+(a) Jasny i&nbsp;wazny cel
+Niezalezna weryfikacja nie-rozszerzalnosci katalogu 42-wierzcholkowego jest wartosciowa.
+
+(b) Prosty i&nbsp;poprawny rdzen obliczeniowy
+SAT encoding jest elegancki i&nbsp;standardowy.
+
+(c) Dobra praktyka archiwizacyjna
+Macie:
+- CITATION.cff,
+- LICENSE,
+- README,
+- checksums,
+- kod,
+- logi.
+
+To jest bardzo dobry fundament.
+
+2. Slabe strony depozytu
+
+(a) Niespojnosc zawartosci
+Checksums wymieniaja pliki, ktorych nie pokazano w&nbsp;glownym opisie, np.:
+- official_k42_phi01_audit_FULL.tsv
+- rozne review logs
+- dodatkowe README
+To nie jest samo w&nbsp;sobie zle, ale&nbsp;wskazuje na&nbsp;nie do&nbsp;konca uporzadkowany stan archiwum.
+
+(b) Brak samowystarczalnosci conservation_law.py
+To jest istotna wada reprodukowalnosci.
+
+(c) Brak proof certificates
+To jest najwiekszy brak dla&nbsp;archiwum, ktore&nbsp;chce byc "verification archive".
+
+(d) Brak jawnego pipeline od&nbsp;surowego g6 do&nbsp;wszystkich tabel i&nbsp;wnioskow z&nbsp;paper
+Dla&nbsp;SAT czesci jest prawie dobrze.
+Dla&nbsp;Phi=2 i&nbsp;"local rigidity" - nie.
+
+3. Scholarly impact
+
+Rozdzielmy to uczciwie:
+
+- Wklad jako niezalezna replikacja SAT:
+  umiarkowanie wartosciowy i&nbsp;sensowny.
+
+- Wklad jako potencjalny dowod warunkowy "if catalog complete then R(5,5)=43":
+  logicznie poprawny, ale&nbsp;nie nowy jako idea; nowa jest replikacja.
+
+- Wklad jako nowa teoria "Conflict Conservation Law":
+  obecnie niewystarczajacy i&nbsp;nieprzekonujacy.
+
+4. Co trzeba zrobic, aby depozyt byl naprawde mocny
+
+Minimalny zestaw poprawek:
+1. Usunac lub&nbsp;radykalnie oslabic "Conflict Conservation Law".
+2. Dodac pelna reprodukowalnosc dla&nbsp;czesci Phi=2.
+3. Dodac testy krzyzowe incremental vs full recount.
+4. Dodac jawne logowanie solvera i&nbsp;wersji.
+5. Najlepiej dodac proof traces UNSAT.
+6. Ujednolicic terminologie:
+   - 328 catalog graphs + complements = 656 tested instances
+   - nie "656 known graphs" jesli to nie jest scisle prawda do&nbsp;izomorfizmu.
+7. Rozdzielic twarde wyniki od&nbsp;hipotez i&nbsp;heurystyk.
+
+==================================================
+V. ODPOWIEDZI NA&nbsp;4 PYTANIA RECENZENCKIE
+==================================================
+
+1. Mathematical Rigor and Completeness
+
+Werdykt:
+- Proposition 1 i&nbsp;glowna redukcja SAT sa&nbsp;poprawne.
+- Nie ma ukrytej luki logicznej w&nbsp;przejsciu:
+  "pelny katalog 42 + brak rozszerzen wszystkich katalogowych rdzeni => R(5,5)=43".
+- Sa&nbsp;jednak ukryte zaleznosci praktyczne:
+  poprawny plik wejsciowy, poprawna implementacja, brak certyfikatow UNSAT.
+- Najwieksza slabosc matematyczna dotyczy nie glwnego wyniku, lecz&nbsp;nadinterpretacji empirycznych obserwacji jako "law".
+
+2. Code Correctness
+
+Werdykt:
+- prove_all_cores.py: logicznie poprawny, bez widocznej krytycznej usterki.
+- conservation_law.py: glowna idea liczenia incrementalnego jest poprawna, ale:
+  - brak walidacji z&nbsp;pelnym przeliczeniem,
+  - brak samowystarczalnosci,
+  - nie wspiera wszystkich twierdzen z&nbsp;paper,
+  - zlozonosc nie jest O(N).
+
+3. Preprint Review
+
+Werdykt:
+- jako szkic technicznego preprintu: tak, po&nbsp;redakcji.
+- jako tekst "peer-reviewed publication suitable for a&nbsp;high-impact combinatorics journal": nie w&nbsp;obecnej formie.
+- Glowny powod: zbyt mocne i&nbsp;nieformalnie sformulowane twierdzenia wokol Phi=2, brak certyfikowanych artefaktow dowodowych, oraz&nbsp;nierowny styl.
+
+4. Zenodo Final Assessment
+
+Werdykt:
+- depozyt ma realna wartosc jako archiwum replikacyjne.
+- Nie jest jeszcze gotowy do&nbsp;pelnego, bezwarunkowego akademickiego sign-off jako "verification archive" w&nbsp;najmocniejszym sensie.
+- Jest blisko bycia dobrym depozytem technicznym, ale&nbsp;wymaga istotnych poprawek metodologicznych i&nbsp;redakcyjnych.
+
+==================================================
+VI. FORMALNY WERDYKT KONCOWY
+==================================================
+
+Moja formalna ocena, w&nbsp;stylu recenzji akademickiej, brzmi:
+
+RECOMMENDATION: MAJOR REVISION
+
+Uzasadnienie:
+1. Glowny wynik SAT-owy wydaje sie poprawny, sensowny i&nbsp;wartosciowy.
+2. Proposition 1 jest poprawna i&nbsp;dobrze uzasadnia warunkowy wniosek o&nbsp;R(5,5)=43.
+3. Kod SAT nie zawiera widocznej krytycznej luki logicznej.
+4. Jednak archiwum nie spelnia jeszcze najwyzszego standardu "verification archive", poniewaz:
+   - brak certyfikatow UNSAT,
+   - czesc "conservation law" jest metodologicznie i&nbsp;retorycznie przeszacowana,
+   - istnieja niespojnosci miedzy paper a&nbsp;dostarczonym kodem,
+   - reprodukowalnosc czesci eksperymentalnej Phi=2 jest niepelna.
+
+==================================================
+VII. ZWIEZLY "ACADEMIC SIGN-OFF" DO&nbsp;CYTOWANIA WEWNETRZNEGO
+==================================================
+
+Jesli potrzebujecie krotkiej, formalnej formuly oceny, to moja wersja brzmi:
+
+"Archiwum przedstawia poprawna i&nbsp;metodologicznie sensowna SAT-redukcje problemu jedno-wierzcholkowego rozszerzenia dla&nbsp;katalogowanych grafow Ramsey(5,5) na&nbsp;42 wierzcholkach. Przy&nbsp;zalozeniu pelnosci katalogu McKaya, uzyskany wynik UNSAT dla&nbsp;wszystkich testowanych instancji wspiera warunkowy wniosek R(5,5)=43. Jednoczesnie archiwum wymaga istotnej rewizji przed uznaniem go za&nbsp;w&nbsp;pelni dojrzaly artefakt dowodowy: konieczne sa&nbsp;proof certificates lub&nbsp;rownowazne mechanizmy walidacji, pelna reprodukowalnosc czesci eksperymentalnej dotyczacej Phi=2, oraz&nbsp;usuniecie lub&nbsp;znaczne oslabienie nieudowodnionych twierdzen interpretacyjnych zwiazanych z&nbsp;tzw. 'Conflict Conservation Law'."
+
+Jesli chcesz, moge w&nbsp;nastepnym kroku przygotowac:
+1. gotowa recenzje w&nbsp;stylu referee report for journal submission,
+2. gotowa liste "required revisions" plik-po-pliku,
+3. zredagowana, akademicka wersje Abstract + Introduction + Discussion po&nbsp;poprawkach.
